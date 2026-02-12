@@ -1,0 +1,41 @@
+# Example mempool transactions for BlockPack.
+#
+# Format: txid,fee,weight,parent_txids
+# parent_txids is semicolon-separated; empty means no in-mempool parents.
+#
+# This dataset includes:
+#   - Independent root transactions (no parents)
+#   - Linear chains (A→B→C)
+#   - Diamond dependencies (A→B, A→C, B→D, C→D)
+#   - Varying fee rates to exercise the selection algorithm
+#   - Enough total weight to exceed the block limit (for testing)
+#
+# Total weight of all transactions: ~5,200,000 WU
+# Block weight limit: 4,000,000 WU
+# The selector must choose a revenue-maximizing subset.
+#
+# --- High fee-rate independent transactions ---
+tx_alpha,50000,200000,
+tx_beta,45000,180000,
+tx_gamma,40000,160000,
+tx_delta,35000,140000,
+tx_epsilon,30000,200000,
+# --- Medium fee-rate independent transactions ---
+tx_zeta,20000,300000,
+tx_eta,18000,280000,
+tx_theta,15000,250000,
+# --- Linear chain: tx_p1 → tx_p2 → tx_p3 ---
+# tx_p1 is low fee, but tx_p3 is very high fee (CPFP scenario)
+tx_p1,2000,400000,
+tx_p2,3000,350000,tx_p1
+tx_p3,80000,300000,tx_p2
+# --- Diamond dependency: tx_d1 → tx_d2, tx_d1 → tx_d3, tx_d2 → tx_d4, tx_d3 → tx_d4 ---
+tx_d1,5000,200000,
+tx_d2,10000,150000,tx_d1
+tx_d3,8000,180000,tx_d1
+tx_d4,60000,250000,tx_d2;tx_d3
+# --- Low fee-rate filler (should be excluded from optimal block) ---
+tx_low1,1000,500000,
+tx_low2,800,450000,
+tx_low3,500,400000,
+tx_low4,300,350000,
